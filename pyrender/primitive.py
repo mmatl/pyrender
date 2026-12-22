@@ -450,10 +450,13 @@ class Primitive(object):
         bounds = np.array([np.min(self.positions, axis=0),
                            np.max(self.positions, axis=0)])
 
-        # If instanced, compute translations for approximate bounds
         if self.poses is not None:
-            bounds += np.array([np.min(self.poses[:,:3,3], axis=0),
-                                np.max(self.poses[:,:3,3], axis=0)])
+            center = np.mean(bounds, axis=0)
+            half_extents = (bounds[1] - bounds[0]) / 2.0
+            centers = (self.poses[:,:3,:3].dot(center) + self.poses[:,:3,3])
+            half_extents = np.abs(self.poses[:,:3,:3]).dot(half_extents)
+            bounds = np.array([np.min(centers - half_extents, axis=0),
+                               np.max(centers + half_extents, axis=0)])
         return bounds
 
     def _compute_transparency(self):
